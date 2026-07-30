@@ -1,24 +1,28 @@
 artifacts = []  # paths the verifier reads from the agent (e.g. ["/app/output.json"]) — must be above the first [section]
 
 [task]
-name = "dynamo/your-task-name"  # required format: org/name (Harbor needs the slash); name part lowercase kebab-case, <=3 words
-description = ""                 # one-line summary of the task
+name = "dynamo/Regulated Knowledge Work and Business Operations, Finance and quantitative workflows · 2f769be2-6798-4c73-b814-bf11e0eefb30"  
+# required format: org/name (Harbor needs the slash); name part lowercase kebab-case, <=3 words
+description = "The task needs to deduplicate the source csv file into a new json file with all the duplicate entries removed, 
+with the duplicate rows checked by the same order_id and customer_id, 
+and the log of the number of rows in the source and destination noted in the result json file."                 # one-line summary of the task
 
 [metadata]
 # --- Pre-seeded for you when this repo was created — DO NOT EDIT ---
 category = "Regulated Knowledge Work and Business Operations"                      # diversity category, assigned to your task by the Dynamo team
 subcategory = "Finance and quantitative workflows"                   # diversity subcategory, assigned by the Dynamo team
 # --- Fixed for this dataset — LEAVE AS-IS ---
-model_tested = "Opus-4.8"           # difficulty-benchmarking model (do not change)
+model_tested = "GPT-5.4"           # difficulty-benchmarking model (do not change)
 agent_tested = "Terminus-2"        # difficulty-benchmarking agent (do not change)
 # --- You fill these in ---
 # task_objective / artifact_type: pick from .dynamo/diversity-taxonomy.toml (lowercase snake_case).
-task_objective = []                # e.g. ["implement", "debug"]
-artifact_type = []                 # e.g. ["codebase", "configuration_file"]
+task_objective = ["ETL/Data Cleaning"]                # e.g. ["implement", "debug"]
+artifact_type = ["csv file"]                 # e.g. ["codebase", "configuration_file"]
 expert_time_estimate_hours = 0     # best-case hours for a focused domain expert with the intended insight
-difficulty_explanation = ""        # why this task is hard for agents and humans
-solution_explanation = ""          # high-level approach and key insights
-verification_explanation = ""      # how the tests verify correctness
+difficulty_explanation = "figuring out the duplicate entries and matching the cutomer id and order id"        # why this task is hard for agents and humans
+solution_explanation = "the intuition is tp get the report in a concise manner and there should not be any duplicates in the resultant report."  
+# high-level approach and key insights
+verification_explanation = "collective uniqueness of customer_id and order_id "      # how the tests verify correctness
 
 [verifier]
 timeout_sec = 120.0                # increase based on your test suite's runtime demands
