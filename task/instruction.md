@@ -14,4 +14,8 @@
     backstory, roleplay, and filler.
 -->
 
-Replace this file with your task instruction.
+
+
+We have the order records stored in the csv file /app/orders.csv. The user is to deduplicate the csv file into the destination file /app/output.json. 
+The destination file should not contain the duplicate entries, which are to be figured out from the 
+customer_id and the order_id values in the rows. A log is to be mentioned about the count of the number of rows in the source and the number of rows in the destination output json file, along with the log of the deleted entries. There should not be any changes made in the source csv file.
