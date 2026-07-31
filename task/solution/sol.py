@@ -1,27 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[1]:
-
-
-import csv
-
-
-# In[2]:
-
-
-import json
-
-
-# In[3]:
-
-
-from pathlib import Path
-
-
-# In[13]:
-
-
 def main():
     input_path = Path("/app/orders.csv")
     output_path = Path("/app/output.json")
