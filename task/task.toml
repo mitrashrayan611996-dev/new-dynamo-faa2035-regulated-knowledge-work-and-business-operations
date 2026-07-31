@@ -14,9 +14,9 @@ model_tested = "GPT-5.4"           # difficulty-benchmarking model (do not chang
 agent_tested = "Terminus-2"        # difficulty-benchmarking agent (do not change)
 # --- You fill these in ---
 # task_objective / artifact_type: pick from .dynamo/diversity-taxonomy.toml (lowercase snake_case).
-task_objective = ["ETL/Data Processing"]                # e.g. ["implement", "debug"]
+task_objective = ["ETL","Data Processing"]                # e.g. ["implement", "debug"]
 artifact_type = ["CSV"]                 # e.g. ["codebase", "configuration_file"]
-expert_time_estimate_hours = 0     # best-case hours for a focused domain expert with the intended insight
+expert_time_estimate_hours = 5     # best-case hours for a focused domain expert with the intended insight
 difficulty_explanation = "The task intends to keep the unique entries in the destination json file keeping the clubbed values of customer_id and order_id"        # why this task is hard for agents and humans
 solution_explanation = "There should be distinct and error-free entries without any changes in the source."          # high-level approach and key insights
 verification_explanation = "The uniqueness of the entries in the destination should be checked properly."      # how the tests verify correctness
