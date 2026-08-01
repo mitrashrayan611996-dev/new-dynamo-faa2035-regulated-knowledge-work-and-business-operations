@@ -16,6 +16,13 @@
 
 
 
-We have the order records stored in the csv file /app/orders.csv. The user is to deduplicate the csv file into the destination file /app/output.json. 
-The destination file should not contain the duplicate entries, which are to be figured out from the 
-customer_id and the order_id values in the rows. A log is to be mentioned about the count of the number of rows in the source and the number of rows in the destination output json file, along with the log of the deleted entries. There should not be any changes made in the source csv file.
+We have the order records stored in the csv file /app/orders.csv. The user is to create a file named /app/output.json. The output file will contain the keys as input_rows, output_rows, duplicates_removed. 
+The keys will be defined as
+
+input_rows (total number of rows in the source csv file /app/orders.csv
+output_rows (number of unique records after deduplication
+duplicates_removed ( number of duplicates removed, to be evaluated as the difference between input_rows and output_rows.
+
+The source file should not be modified.
+
+The user has only 120 seconds to complete this task. No external hints specific to this task or online solutions are to be taken while working on this task. 
