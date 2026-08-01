@@ -8,10 +8,15 @@
 # tests/ at /tests only at verify time, so keep ground truth / expected outputs in tests/
 # (never in environment/, where the agent could read them).
 # --ctrf writes a standard JSON report; write 1/0 to /logs/verifier/reward.txt.
-pytest --ctrf /logs/verifier/ctrf.json /tests/test_outputs.py -rA
+#!/usr/bin/env bash
+set -euo pipefail
+
+pytest /tests/test_outputs.py \
+    --ctrf /logs/verifier/ctrf.json \
+    -rA
 
 if [ $? -eq 0 ]; then
-  echo 1 > /logs/verifier/reward.txt
+    echo 1 > /logs/verifier/reward.txt
 else
-  echo 0 > /logs/verifier/reward.txt
+    echo 0 > /logs/verifier/reward.txt
 fi
