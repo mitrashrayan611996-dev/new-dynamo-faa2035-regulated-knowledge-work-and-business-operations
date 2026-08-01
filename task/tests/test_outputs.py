@@ -1,21 +1,17 @@
-"""
-Use this file to define pytest tests that verify the outputs of the task.
-
-This file will be copied to /tests/test_outputs.py and run by the /tests/test.sh file
-from the working directory.
-"""
-
 INPUT_FILE = Path("/app/orders.csv")
 OUTPUT_FILE = Path("/app/output.json")
 
 
-def compute_expected():
-    """Compute the expected summary from the input CSV."""
+def compute_expected_output():
+    """
+    Compute the expected output by reading the input CSV.
+    """
+
     seen = set()
     input_rows = 0
 
-    with INPUT_FILE.open("r", encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
+    with INPUT_FILE.open("r", encoding="utf-8", newline="") as csv_file:
+        reader = csv.DictReader(csv_file)
 
         for row in reader:
             input_rows += 1
@@ -31,17 +27,47 @@ def compute_expected():
 
 
 def test_output_file_exists():
-    assert OUTPUT_FILE.exists(), "Output file was not created."
+    """
+    Verify that the solution created /app/output.json.
+    """
+    assert OUTPUT_FILE.exists(), "Expected /app/output.json to be created."
 
 
-def test_output_json():
-    expected = compute_expected()
+def test_output_is_valid_json():
+    """
+    Verify that the output file contains valid JSON.
+    """
+    with OUTPUT_FILE.open("r", encoding="utf-8") as json_file:
+        data = json.load(json_file)
 
-    with OUTPUT_FILE.open("r", encoding="utf-8") as f:
-        actual = json.load(f)
+    assert isinstance(data, dict), "Output must be a JSON object."
 
-    assert actual == expected
 
-if __name__ == "__main__":
-    unittest.main()
+def test_output_schema():
+    """
+    Verify that only the required keys are present.
+    """
+    with OUTPUT_FILE.open("r", encoding="utf-8") as json_file:
+        data = json.load(json_file)
 
+    expected_keys = {
+        "input_rows",
+        "output_rows",
+        "duplicates_removed",
+    }
+
+    assert set(data.keys()) == expected_keys
+
+
+def test_output_values():
+    """
+    Verify that the values match the expected result.
+    """
+    expected = compute_expected_output()
+
+    with OUTPUT_FILE.open("r", encoding="utf-8") as json_file:
+        actual = json.load(json_file)
+
+    assert actual["input_rows"] == expected["input_rows"]
+    assert actual["output_rows"] == expected["output_rows"]
+    assert actual["duplicates_removed"] == expected["duplicates_removed"]
