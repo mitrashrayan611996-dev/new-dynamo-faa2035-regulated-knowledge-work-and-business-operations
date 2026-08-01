@@ -4,79 +4,43 @@ Use this file to define pytest tests that verify the outputs of the task.
 This file will be copied to /tests/test_outputs.py and run by the /tests/test.sh file
 from the working directory.
 """
-class TestDeduplication(unittest.TestCase):
 
-    def setUp(self):
-        os.makedirs("/tmp", exist_ok=True)
+INPUT_FILE = Path("/app/orders.csv")
+OUTPUT_FILE = Path("/app/output.json")
 
-        self.test_csv = "/tmp/test_orders.csv"
-        self.test_json = "/tmp/test_output.json"
 
-    def tearDown(self):
-        for path in (self.test_csv, self.test_json):
-            if os.path.exists(path):
-                os.remove(path)
+def compute_expected():
+    """Compute the expected summary from the input CSV."""
+    seen = set()
+    input_rows = 0
 
-    def write_csv(self, rows):
-        with open(self.test_csv, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerow(["order_id", "customer_id", "amount"])
-            writer.writerows(rows)
+    with INPUT_FILE.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
 
-    def test_empty_file(self):
-        self.write_csv([])
+        for row in reader:
+            input_rows += 1
+            seen.add((row["order_id"], row["customer_id"]))
 
-        with patch("sol.Path") as MockPath:
+    output_rows = len(seen)
 
-            def fake_path(path):
-                if path == "/app/orders.csv":
-                    return Path(self.test_csv)
-                elif path == "/app/output.json":
-                    return Path(self.test_json)
-                return Path(path)
+    return {
+        "input_rows": input_rows,
+        "output_rows": output_rows,
+        "duplicates_removed": input_rows - output_rows,
+    }
 
-            MockPath.side_effect = fake_path
 
-            sol.main()
+def test_output_file_exists():
+    assert OUTPUT_FILE.exists(), "Output file was not created."
 
-        with open(self.test_json, "r", encoding="utf-8") as f:
-            data = json.load(f)
 
-        self.assertEqual(data["input_rows"], 0)
-        self.assertEqual(data["output_rows"], 0)
-        self.assertEqual(data["duplicates_removed"], 0)
+def test_output_json():
+    expected = compute_expected()
 
-    def test_duplicate_rows(self):
-        rows = [
-            ("1", "101", "100"),
-            ("1", "101", "150"),
-            ("2", "102", "200"),
-            ("3", "103", "300"),
-            ("3", "103", "500"),
-        ]
+    with OUTPUT_FILE.open("r", encoding="utf-8") as f:
+        actual = json.load(f)
 
-        self.write_csv(rows)
-
-        with patch("sol.Path") as MockPath:
-
-            def fake_path(path):
-                if path == "/app/orders.csv":
-                    return Path(self.test_csv)
-                elif path == "/app/output.json":
-                    return Path(self.test_json)
-                return Path(path)
-
-            MockPath.side_effect = fake_path
-
-            sol.main()
-
-        with open(self.test_json, "r", encoding="utf-8") as f:
-            data = json.load(f)
-
-        self.assertEqual(data["input_rows"], 5)
-        self.assertEqual(data["output_rows"], 3)
-        self.assertEqual(data["duplicates_removed"], 2)
-
+    assert actual == expected
 
 if __name__ == "__main__":
     unittest.main()
