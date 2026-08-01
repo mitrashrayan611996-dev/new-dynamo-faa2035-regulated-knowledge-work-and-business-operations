@@ -7,8 +7,8 @@ description = "The task is aimed at deduplicating the data from the source CSV f
 
 [metadata]
 # --- Pre-seeded for you when this repo was created — DO NOT EDIT ---
-category = "Regulated Knowledge Work and Business Operations"                      # diversity category, assigned to your task by the Dynamo team
-subcategory = "Finance and quantitative workflows"                   # diversity subcategory, assigned by the Dynamo team
+category = "data_processing_and_etl"                      # diversity category, assigned to your task by the Dynamo team
+subcategory = "tabular_transformation"                   # diversity subcategory, assigned by the Dynamo team
 # --- Fixed for this dataset — LEAVE AS-IS ---
 model_tested = "GPT-5.4"           # difficulty-benchmarking model (do not change)
 agent_tested = "Terminus-2"        # difficulty-benchmarking agent (do not change)
