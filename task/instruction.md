@@ -16,14 +16,16 @@
 
 
 
-The file /app/orders.csv contains a list of order records. Your task is to generate a new file named /app/output.json based on the data in this CSV.
+An order dataset has been provided in the file `/app/orders.csv`.
 
-The output JSON must contain the following fields:
+Prepare a JSON file named `/app/output.json` that summarizes the result of removing duplicate records. A duplicate is identified by the combination of `order_id` and `customer_id`.
 
-input_rows: The total number of data rows present in /app/orders.csv.
-output_rows: The total number of unique records after removing duplicates. Two records are considered duplicates if they share the same combination of order_id and customer_id.
-duplicates_removed: The number of duplicate records removed. This value should be calculated as the difference between input_rows and output_rows.
+The JSON file must include:
 
-Do not make any changes to the original /app/orders.csv file.
+- `input_rows` – the total number of records in `/app/orders.csv` (excluding the header).
+- `output_rows` – the number of unique records remaining after duplicates are removed.
+- `duplicates_removed` – the number of duplicate records, calculated as `input_rows - output_rows`.
 
-You have 120 seconds to complete the task. Do not use online solutions or any external resources that are specifically intended to solve this task.
+Leave the original CSV file unchanged.
+
+The task must be completed within 120 seconds. Do not rely on online resources or solutions written specifically for this exercise.
