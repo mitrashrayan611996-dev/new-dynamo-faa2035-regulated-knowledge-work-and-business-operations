@@ -16,13 +16,14 @@
 
 
 
-We have the order records stored in the csv file /app/orders.csv. The user is to create a file named /app/output.json. The output file will contain the keys as input_rows, output_rows, duplicates_removed. 
-The keys will be defined as
+The file /app/orders.csv contains a list of order records. Your task is to generate a new file named /app/output.json based on the data in this CSV.
 
-input_rows (total number of rows in the source csv file /app/orders.csv
-output_rows (number of unique records after deduplication
-duplicates_removed ( number of duplicates removed, to be evaluated as the difference between input_rows and output_rows.
+The output JSON must contain the following fields:
 
-The source file should not be modified.
+input_rows: The total number of data rows present in /app/orders.csv.
+output_rows: The total number of unique records after removing duplicates. Two records are considered duplicates if they share the same combination of order_id and customer_id.
+duplicates_removed: The number of duplicate records removed. This value should be calculated as the difference between input_rows and output_rows.
 
-The user has only 120 seconds to complete this task. No external hints specific to this task or online solutions are to be taken while working on this task. 
+Do not make any changes to the original /app/orders.csv file.
+
+You have 120 seconds to complete the task. Do not use online solutions or any external resources that are specifically intended to solve this task.
