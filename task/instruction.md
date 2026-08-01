@@ -16,18 +16,16 @@
 
 
 
-You are given a CSV file located at `/app/orders.csv` containing order information.
+A reporting process requires a summary of duplicate order records.
 
-Your objective is to examine the dataset, determine how many records remain after duplicate entries are eliminated, and save the summary to `/app/output.json`.
+The source data is available in `/app/orders.csv`. Review the file and produce `/app/output.json` containing the following metrics:
 
-The JSON output must contain the following values:
+- `input_rows`: total records found in the input file.
+- `output_rows`: records remaining after removing duplicates.
+- `duplicates_removed`: number of duplicate records removed from the total count.
 
-- `input_rows`: total number of rows in the input CSV.
-- `output_rows`: count of unique records after deduplication.
-- `duplicates_removed`: the difference between `input_rows` and `output_rows`.
+Duplicate records are those sharing the same `order_id` and `customer_id`.
 
-Two rows should be treated as duplicates when they have the same `order_id` and `customer_id`.
+The input CSV must remain exactly as provided.
 
-Do not edit or overwrite `/app/orders.csv`.
-
-You have 120 seconds to finish the task. Avoid using external references or solutions that directly address this problem.
+You have 120 seconds to complete the task. Do not consult online material or external hints written for this specific exercise.
