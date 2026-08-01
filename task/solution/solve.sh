@@ -6,3 +6,8 @@
 # write outputs to the absolute paths named in instruction.md (e.g. /app/output.json).
 
 # e.g.: python3 /solution/solve.py
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+python3 "$SCRIPT_DIR/solve.py"
