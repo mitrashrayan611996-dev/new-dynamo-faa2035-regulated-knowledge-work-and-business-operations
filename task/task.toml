@@ -15,7 +15,7 @@ agent_tested = "Terminus-2"        # difficulty-benchmarking agent (do not chang
 # --- You fill these in ---
 # task_objective / artifact_type: pick from .dynamo/diversity-taxonomy.toml (lowercase snake_case).
 task_objective = ["data_processingg"]                # e.g. ["implement", "debug"]
-artifact_type = ["csv_file"]                 # e.g. ["codebase", "configuration_file"]
+artifact_type = ["dataset_or_tabular_file", "generated_output_artifact""]                 # e.g. ["codebase", "configuration_file"]
 expert_time_estimate_hours = 1    # best-case hours for a focused domain expert with the intended insight
 difficulty_explanation = "The task requires correct identification of the duplicate records by making use of a composite key, without modifying any reocrds of the source csv file."        # why this task is hard for agents and humans
 solution_explanation = "The user must read the CSV file, count the total records, identify unique (order_id, customer_id) pairs using a set, and write the required counts of the input and output records along with the count of duplicates removed in the output JSON file."          # high-level approach and key insights
