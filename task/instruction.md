@@ -16,16 +16,18 @@
 
 
 
-An order dataset has been provided in the file `/app/orders.csv`.
+You are given a CSV file located at `/app/orders.csv` containing order information.
 
-Prepare a JSON file named `/app/output.json` that summarizes the result of removing duplicate records. A duplicate is identified by the combination of `order_id` and `customer_id`.
+Your objective is to examine the dataset, determine how many records remain after duplicate entries are eliminated, and save the summary to `/app/output.json`.
 
-The JSON file must include:
+The JSON output must contain the following values:
 
-- `input_rows` – the total number of records in `/app/orders.csv` (excluding the header).
-- `output_rows` – the number of unique records remaining after duplicates are removed.
-- `duplicates_removed` – the number of duplicate records, calculated as `input_rows - output_rows`.
+- `input_rows`: total number of rows in the input CSV.
+- `output_rows`: count of unique records after deduplication.
+- `duplicates_removed`: the difference between `input_rows` and `output_rows`.
 
-Leave the original CSV file unchanged.
+Two rows should be treated as duplicates when they have the same `order_id` and `customer_id`.
 
-The task must be completed within 120 seconds. Do not rely on online resources or solutions written specifically for this exercise.
+Do not edit or overwrite `/app/orders.csv`.
+
+You have 120 seconds to finish the task. Avoid using external references or solutions that directly address this problem.
