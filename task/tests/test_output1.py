@@ -1,240 +1,252 @@
-#!/usr/bin/env python
-# coding: utf-8
-
-# In[2]:
-
-
 import json
-import os
+from pathlib import Path
 
 import pandas as pd
 
+OUTPUT_FILE = Path("/app/microfinance_analysis.json")
 
-OUTPUT_FILE = "/app/microfinance_analysis.json"
+BORROWERS = pd.read_csv("/app/borrowers.csv")
+LOANS = pd.read_csv("/app/loans.csv")
+REPAYMENTS = pd.read_csv("/app/repayments.csv")
+BRANCHES = pd.read_csv("/app/branches.csv")
 
 
-# In[ ]:
+def load_output():
+    assert OUTPUT_FILE.exists(), (
+        "microfinance_analysis.json was not generated."
+    )
+
+    with OUTPUT_FILE.open("r") as f:
+        return json.load(f)
 
 
-borrowers = pd.read_csv("/app/borrowers.csv")
-loans = pd.read_csv("/app/loans.csv")
-repayments = pd.read_csv("/app/repayments.csv")
-branches = pd.read_csv("/app/branches.csv")
+def repayment_summary():
+    return (
+        REPAYMENTS.groupby("loan_id")["amount_paid"]
+        .sum()
+        .reset_index()
+    )
 
-# ----------------------------
+
+def loan_analysis():
+    summary = repayment_summary()
+
+    merged = LOANS.merge(
+        summary,
+        on="loan_id",
+        how="left"
+    )
+
+    merged["amount_paid"] = (
+        merged["amount_paid"]
+        .fillna(0)
+    )
+
+    merged["repayment_percent"] = (
+        merged["amount_paid"]
+        / merged["loan_amount"]
+    ) * 100
+
+    return merged
+
+
+# -------------------------------------------------------
+# Output Structure
+# -------------------------------------------------------
+
+def test_required_sections_exist():
+
+    output = load_output()
+
+    expected = {
+        "portfolio_summary",
+        "branch_statistics",
+        "high_risk_loans",
+        "data_quality_issues",
+        "anomaly_report",
+    }
+
+    assert expected.issubset(output.keys())
+
+
+# -------------------------------------------------------
 # Portfolio Summary
-# ----------------------------
+# -------------------------------------------------------
 
-portfolio = {}
+def test_portfolio_summary():
 
-portfolio["total_borrowers"] = borrowers["borrower_id"].nunique()
-portfolio["total_loans"] = len(loans)
+    output = load_output()
 
-portfolio["active_loans"] = (
-    loans["loan_status"]
-    .str.lower()
-    .eq("active")
-    .sum()
-)
+    portfolio = output["portfolio_summary"]
 
-portfolio["closed_loans"] = (
-    loans["loan_status"]
-    .str.lower()
-    .eq("closed")
-    .sum()
-)
+    assert portfolio["total_borrowers"] == BORROWERS["borrower_id"].nunique()
 
-portfolio["total_disbursed"] = float(loans["loan_amount"].sum())
+    assert portfolio["total_loans"] == LOANS["loan_id"].nunique()
 
-# ----------------------------
-# Repayment Analysis
-# ----------------------------
+    assert portfolio["active_loans"] == (
+        LOANS["status"]
+        .str.lower()
+        .eq("active")
+        .sum()
+    )
 
-repayment_summary = (
-    repayments
-    .groupby("loan_id")["amount_paid"]
-    .sum()
-    .reset_index()
-)
+    assert portfolio["closed_loans"] == (
+        LOANS["status"]
+        .str.lower()
+        .eq("closed")
+        .sum()
+    )
 
-loan_analysis = loans.merge(
-    repayment_summary,
-    on="loan_id",
-    how="left"
-)
+    assert portfolio["total_disbursed"] == float(
+        LOANS["loan_amount"].sum()
+    )
 
-loan_analysis["amount_paid"] = (
-    loan_analysis["amount_paid"]
-    .fillna(0)
-)
+    assert portfolio["total_collected"] == float(
+        REPAYMENTS["amount_paid"].sum()
+    )
 
-loan_analysis["repayment_percent"] = (
-    loan_analysis["amount_paid"]
-    / loan_analysis["loan_amount"]
-) * 100
 
-portfolio["total_collected"] = float(
-    loan_analysis["amount_paid"].sum()
-)
-
-# ----------------------------
-# High Risk Loans
-# ----------------------------
-
-high_risk = loan_analysis[
-    loan_analysis["repayment_percent"] < 80
-]
-
-high_risk_loans = (
-    high_risk[
-        [
-            "loan_id",
-            "borrower_id",
-            "loan_amount",
-            "amount_paid",
-            "repayment_percent",
-        ]
-    ]
-    .to_dict(orient="records")
-)
-
-# ----------------------------
+# -------------------------------------------------------
 # Branch Statistics
-# ----------------------------
+# -------------------------------------------------------
 
-branch_stats = (
-    borrowers
-    .merge(loans, on="borrower_id")
-    .groupby("branch_id")
-    .agg(
-        borrowers=("borrower_id", "nunique"),
-        loans=("loan_id", "count"),
-        disbursed=("loan_amount", "sum"),
-    )
-    .reset_index()
-)
+def test_branch_statistics():
 
-branch_stats = (
-    branch_stats
-    .merge(branches, on="branch_id")
-)
+    output = load_output()
 
-branch_statistics = branch_stats.to_dict(
-    orient="records"
-)
+    stats = output["branch_statistics"]
 
-# ----------------------------
-# Data Quality Issues
-# ----------------------------
+    assert len(stats) == len(BRANCHES)
 
-issues = []
+    ids = {
+        item["branch_id"]
+        for item in stats
+    }
 
-duplicates = borrowers[
-    borrowers.duplicated(
-        "borrower_id",
-        keep=False,
-    )
-]
+    assert ids == set(BRANCHES["branch_id"])
 
-for _, row in duplicates.iterrows():
-    issues.append({
-        "issue": "Duplicate borrower",
-        "borrower_id": row["borrower_id"],
-    })
 
-closed_balance = loan_analysis[
-    (loan_analysis.loan_status.str.lower() == "closed")
-    &
-    (
-        loan_analysis.amount_paid
-        < loan_analysis.loan_amount
-    )
-]
+# -------------------------------------------------------
+# High Risk Loans
+# -------------------------------------------------------
 
-for _, row in closed_balance.iterrows():
-    issues.append({
-        "issue": "Closed loan with outstanding balance",
-        "loan_id": row["loan_id"],
-    })
+def test_high_risk_loans():
 
-# ----------------------------
-# Anomalies
-# ----------------------------
+    output = load_output()
 
-anomalies = []
-
-missing_borrowers = loans[
-    ~loans.borrower_id.isin(
-        borrowers.borrower_id
-    )
-]
-
-for _, row in missing_borrowers.iterrows():
-    anomalies.append({
-        "type": "Missing borrower",
-        "loan_id": row["loan_id"],
-    })
-
-missing_loans = repayments[
-    ~repayments.loan_id.isin(
-        loans.loan_id
-    )
-]
-
-for _, row in missing_loans.iterrows():
-    anomalies.append({
-        "type": "Repayment without loan",
-        "repayment_id": row["repayment_id"],
-    })
-
-overpaid = loan_analysis[
-    loan_analysis.amount_paid
-    > loan_analysis.loan_amount
-]
-
-for _, row in overpaid.iterrows():
-    anomalies.append({
-        "type": "Overpayment",
-        "loan_id": row["loan_id"],
-    })
-
-# ----------------------------
-# Final JSON
-# ----------------------------
-
-output = {
-    "portfolio_summary": portfolio,
-    "branch_statistics": branch_statistics,
-    "high_risk_loans": high_risk_loans,
-    "data_quality_issues": issues,
-    "anomaly_report": anomalies,
-}
-
-with open(
-    "/app/microfinance_analysis.json",
-    "w",
-) as f:
-    json.dump(
-        output,
-        f,
-        indent=4,
+    expected = set(
+        loan_analysis()
+        .loc[
+            lambda df: df["repayment_percent"] < 80,
+            "loan_id"
+        ]
     )
 
+    actual = {
+        row["loan_id"]
+        for row in output["high_risk_loans"]
+    }
 
-# In[ ]:
-
-
-
-
-
-# In[ ]:
+    assert actual == expected
 
 
+# -------------------------------------------------------
+# Duplicate Borrowers
+# -------------------------------------------------------
+
+def test_duplicate_borrowers():
+
+    output = load_output()
+
+    expected = set(
+        BORROWERS[
+            BORROWERS.duplicated(
+                "borrower_id",
+                keep=False
+            )
+        ]["borrower_id"]
+    )
+
+    actual = {
+        item["borrower_id"]
+        for item in output["data_quality_issues"]
+        if item["issue"] == "Duplicate borrower"
+    }
+
+    assert actual == expected
 
 
+# -------------------------------------------------------
+# Missing Borrowers
+# -------------------------------------------------------
 
-# In[ ]:
+def test_missing_borrowers():
+
+    output = load_output()
+
+    expected = set(
+        LOANS[
+            ~LOANS["borrower_id"].isin(
+                BORROWERS["borrower_id"]
+            )
+        ]["loan_id"]
+    )
+
+    actual = {
+        item["loan_id"]
+        for item in output["anomaly_report"]
+        if item["type"] == "Missing borrower"
+    }
+
+    assert actual == expected
 
 
+# -------------------------------------------------------
+# Missing Loans
+# -------------------------------------------------------
+
+def test_missing_repayments():
+
+    output = load_output()
+
+    expected = set(
+        REPAYMENTS[
+            ~REPAYMENTS["loan_id"].isin(
+                LOANS["loan_id"]
+            )
+        ]["repayment_id"]
+    )
+
+    actual = {
+        item["repayment_id"]
+        for item in output["anomaly_report"]
+        if item["type"] == "Repayment without loan"
+    }
+
+    assert actual == expected
 
 
+# -------------------------------------------------------
+# Overpayments
+# -------------------------------------------------------
+
+def test_overpayments():
+
+    output = load_output()
+
+    merged = loan_analysis()
+
+    expected = set(
+        merged[
+            merged["amount_paid"]
+            > merged["loan_amount"]
+        ]["loan_id"]
+    )
+
+    actual = {
+        item["loan_id"]
+        for item in output["anomaly_report"]
+        if item["type"] == "Overpayment"
+    }
+
+    assert actual == expected
