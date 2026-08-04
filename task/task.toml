@@ -1,24 +1,24 @@
-artifacts = []  # paths the verifier reads from the agent (e.g. ["/app/output.json"]) — must be above the first [section]
+artifacts = ["/app/microfinance_analysis.json"]  # paths the verifier reads from the agent (e.g. ["/app/output.json"]) — must be above the first [section]
 
 [task]
-name = "dynamo/your-task-name"  # required format: org/name (Harbor needs the slash); name part lowercase kebab-case, <=3 words
-description = ""                 # one-line summary of the task
+name = "dynamo/ydynamo/microfinance-risk-analysis"  # required format: org/name (Harbor needs the slash); name part lowercase kebab-case, <=3 words
+description = "Analyze microfinance datasets to identify portfolio risks, validate business rules, and generate a structured JSON report."                 # one-line summary of the task
 
 [metadata]
 # --- Pre-seeded for you when this repo was created — DO NOT EDIT ---
 category = "Regulated Knowledge Work and Business Operations"                      # diversity category, assigned to your task by the Dynamo team
 subcategory = "Finance and quantitative workflows"                   # diversity subcategory, assigned by the Dynamo team
 # --- Fixed for this dataset — LEAVE AS-IS ---
-model_tested = "Opus-4.8"           # difficulty-benchmarking model (do not change)
+model_tested = "GPT-5.4"           # difficulty-benchmarking model (do not change) 
 agent_tested = "Terminus-2"        # difficulty-benchmarking agent (do not change)
 # --- You fill these in ---
 # task_objective / artifact_type: pick from .dynamo/diversity-taxonomy.toml (lowercase snake_case).
-task_objective = []                # e.g. ["implement", "debug"]
-artifact_type = []                 # e.g. ["codebase", "configuration_file"]
-expert_time_estimate_hours = 0     # best-case hours for a focused domain expert with the intended insight
-difficulty_explanation = ""        # why this task is hard for agents and humans
-solution_explanation = ""          # high-level approach and key insights
-verification_explanation = ""      # how the tests verify correctness
+task_objective = ["analyze", "validate", "generate"]                # e.g. ["implement", "debug"]
+artifact_type = ["csv_dataset", "json_report"]                 # e.g. ["codebase", "configuration_file"]
+expert_time_estimate_hours = 4     # best-case hours for a focused domain expert with the intended insight
+difficulty_explanation = "The task requires integrating multiple CSV datasets, validating business rules across borrower, loan, repayment, and branch records, identifying inconsistencies and anomalous repayment patterns, and generating a structured JSON report. It demands multi-step reasoning and careful handling of edge cases rather than straightforward data aggregation."        # why this task is hard for agents and humans
+solution_explanation = "The reference solution reads and validates all input datasets, joins related records, applies the specified business rules, computes portfolio and branch-level metrics, detects data quality issues and high-risk loans, and writes the final analysis to a deterministic JSON file."          # high-level approach and key insights
+verification_explanation = "The verifier independently recomputes the expected metrics from the input CSV files, validates the JSON schema and field values, checks the identified anomalies and business-rule compliance, and ensures the generated report is complete and deterministic."      # how the tests verify correctness
 
 [verifier]
 timeout_sec = 120.0                # increase based on your test suite's runtime demands
@@ -30,9 +30,9 @@ timeout_sec = 120.0                # raise for hard tasks — agents may run for
 
 [environment]
 build_timeout_sec = 600.0          # max seconds for the Docker build
-cpus = 1                           # increase for parallel/compute-heavy workloads
-memory_mb = 2048                   # increase for large datasets or in-memory processing
+cpus = 2                          # increase for parallel/compute-heavy workloads
+memory_mb = 4096                   # increase for large datasets or in-memory processing
 storage_mb = 10240                 # increase for tasks with large files or build artifacts
 gpus = 0                           # max 1, expect H100
-allow_internet = true              # open internet is available to the agent
+allow_internet = false              # open internet is available to the agent
 mcp_servers = []                   # optional MCP servers to expose to the agent
