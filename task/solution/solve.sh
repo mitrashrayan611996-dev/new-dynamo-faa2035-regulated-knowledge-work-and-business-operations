@@ -6,3 +6,10 @@
 # write outputs to the absolute paths named in instruction.md (e.g. /app/output.json).
 
 # e.g.: python3 /solution/solve.py
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+cd /app
+
+python3 solve1.py
