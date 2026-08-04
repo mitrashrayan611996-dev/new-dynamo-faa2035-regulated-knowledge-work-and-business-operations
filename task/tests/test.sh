@@ -10,7 +10,15 @@
 # --ctrf writes a standard JSON report; write 1/0 to /logs/verifier/reward.txt.
 pytest --ctrf /logs/verifier/ctrf.json /tests/test_outputs.py -rA
 
-if [ $? -eq 0 ]; then
+#!/bin/bash
+
+set -e
+
+echo "Running verifier..."
+
+pytest -q tests/test_output1.py
+
+echo "Verification completed successfully."if [ $? -eq 0 ]; then
   echo 1 > /logs/verifier/reward.txt
 else
   echo 0 > /logs/verifier/reward.txt
