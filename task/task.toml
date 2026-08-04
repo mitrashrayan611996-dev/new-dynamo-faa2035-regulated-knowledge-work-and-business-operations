@@ -35,4 +35,4 @@ memory_mb = 4096                   # increase for large datasets or in-memory pr
 storage_mb = 10240                 # increase for tasks with large files or build artifacts
 gpus = 0                           # max 1, expect H100
 allow_internet = false              # open internet is available to the agent
-mcp_servers = []                   # optional MCP servers to expose to the agent
+mcp_servers = []                   # optional MCP servers to expose to the agent 
